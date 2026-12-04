@@ -14,27 +14,32 @@ async function main() {
         console.log('📦 Connected to MongoDB Atlas successfully!');
         // Seed Super Admin and default data
         await (0, DB_1.seedDatabase)();
-        server = app_1.default.listen(config_1.default.port, () => {
-            console.log(`🚀 Nexora E-Commerce Hub API listening on port ${config_1.default.port}`);
-        });
+        if (!process.env.VERCEL) {
+            server = app_1.default.listen(config_1.default.port, () => {
+                console.log(`🚀 Nexora E-Commerce Hub API listening on port ${config_1.default.port}`);
+            });
+        }
     }
     catch (err) {
         console.error('❌ Failed to connect to database or start server:', err);
     }
 }
-main();
-process.on('unhandledRejection', (err) => {
-    console.log(`😈 unhandledRejection detected:`, err);
-    if (server) {
-        server.close(() => {
+if (!process.env.VERCEL) {
+    main();
+    process.on('unhandledRejection', (err) => {
+        console.log(`😈 unhandledRejection detected:`, err);
+        if (server) {
+            server.close(() => {
+                process.exit(1);
+            });
+        }
+        else {
             process.exit(1);
-        });
-    }
-    else {
+        }
+    });
+    process.on('uncaughtException', (err) => {
+        console.log(`😈 uncaughtException detected:`, err);
         process.exit(1);
-    }
-});
-process.on('uncaughtException', (err) => {
-    console.log(`😈 uncaughtException detected:`, err);
-    process.exit(1);
-});
+    });
+}
+exports.default = app_1.default;

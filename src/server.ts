@@ -14,28 +14,36 @@ async function main() {
     // Seed Super Admin and default data
     await seedDatabase();
 
-    server = app.listen(config.port, () => {
-      console.log(`🚀 Nexora E-Commerce Hub API listening on port ${config.port}`);
-    });
+    if (!process.env.VERCEL) {
+      server = app.listen(config.port, () => {
+        console.log(
+          `🚀 Nexora E-Commerce Hub API listening on port ${config.port}`,
+        );
+      });
+    }
   } catch (err) {
     console.error('❌ Failed to connect to database or start server:', err);
   }
 }
 
-main();
+if (!process.env.VERCEL) {
+  main();
 
-process.on('unhandledRejection', (err) => {
-  console.log(`😈 unhandledRejection detected:`, err);
-  if (server) {
-    server.close(() => {
+  process.on('unhandledRejection', (err) => {
+    console.log(`😈 unhandledRejection detected:`, err);
+    if (server) {
+      server.close(() => {
+        process.exit(1);
+      });
+    } else {
       process.exit(1);
-    });
-  } else {
-    process.exit(1);
-  }
-});
+    }
+  });
 
-process.on('uncaughtException', (err) => {
-  console.log(`😈 uncaughtException detected:`, err);
-  process.exit(1);
-});
+  process.on('uncaughtException', (err) => {
+    console.log(`😈 uncaughtException detected:`, err);
+    process.exit(1);
+  });
+}
+
+export default app;
